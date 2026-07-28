@@ -1,4 +1,5 @@
-local Controller = require "getty.controller"
+local environ = require "environ"
+local getty = require "getty"
 
 local args = { ... }
 if #args < 2 then
@@ -7,4 +8,7 @@ if #args < 2 then
     return
 end
 
-Controller.new(args[1]):run(table.unpack(args, 2))
+getty.runInSeat(
+    args[1], false,
+    environ.exec, { reload = true }, table.unpack(args, 2)
+)

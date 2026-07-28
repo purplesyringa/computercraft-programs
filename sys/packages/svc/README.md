@@ -15,13 +15,13 @@ Services define the runtime properties of the system. They control what the user
 Target: fileserver (up)
 
 Service         Status
-getty-default   up
 named           up
 netbootd        up
 netbootupd      up
 nfsd@pub        up
 rednetd         up
 rshd            up
+shell@default   up
 ...and 10 stopped service(s)
 ```
 
@@ -40,14 +40,17 @@ return {
 
 `type` declares what kind of runtime behavior the service has, and can be one of two values:
 
-- `process` means that a command specified in the `command` field should be run. The first element is the name of the program (automatically resolved according to `PATH`), and the rest are arguments. The service is considered to be up as soon as the command starts executing, and is considered down when it exits or errors. Since [processes receive unprocessed events](../core), user-facing applications, like shells, should typically be run under [`getty`](../getty), which filters events from a specific seat and redirects the terminal if necessary. For example, take a look at the [`getty-default`](../getty/services/getty-default.lua) service that shows an interactive shell on boot:
+- `process` means that a command specified in the `command` field should be run. The first element is the name of the program (automatically resolved according to `PATH`), and the rest are arguments. The service is considered to be up as soon as the command starts executing, and is considered down when it exits or errors. [Processes receive unprocessed events](../core) by default. User-facing applications, like shells, should typically be run under [`getty`](../getty) seats to receive only events relevant for a specific seat and have the correct terminal redirect set up. Specify seat name in `seat` field to enable this kind of event processing. For example, take a look at the [`shell`](../msh/services/shell.lua) service that shows an interactive shell on boot:
 
 ```lua
-return {
-    description = "Shell on default seat",
-    type = "process",
-    command = { "getty", "default", "multishell" },
-}
+return function(seat)
+    return {
+        description = "Shell on seat " .. seat,
+        type = "process",
+        command = { "multishell" },
+        seat = seat,
+    }
+end
 ```
 
 - `oneshot` services define actions that should be performed to start or stop the service, but do not run any code in the background. `command` is absent, and instead `start` must contain a function that is run when the service is started, and `stop` (optional) is run when it's stopped. `start` can be asynchronous, and the service is only considered to be up when it finishes. `stop`, if present, must be synchronous. Consider [`netbootupd`](../netboot/services/netbootupd.lua) for example:

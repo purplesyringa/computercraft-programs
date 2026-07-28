@@ -6,6 +6,10 @@ local redirect = require "redirect"
 
 local Controller = {}
 
+-- Creates a `Controller` for seat `name`. The seat monitor must be connected.
+--
+-- Do not use this function directly. Use `withController(seat, force, callback)` instead
+-- to guard agains duplicate controllers.
 function Controller.new(name)
     expect(1, name, "string")
     local self = setmetatable({
@@ -25,7 +29,8 @@ function Controller.new(name)
     return self
 end
 
-function Controller:run(...)
+-- Runs `func(...)` inside the seat until its completion
+function Controller:run(func, ...)
     assert(not self.running, "can't run commands while a command is running!")
     self.running = true
 
@@ -35,9 +40,10 @@ function Controller:run(...)
 
     local bg_command = redirect.runWithEventSource(
         redirect.runWithTerm, self.seat.monitor, self.seat,
-        environ.exec, { reload = true }, ...
+        func, ...
     )
 
+    -- Send an event to the running program. The event won't be processed, and will be sent as is.
     function self.deliver(event)
         bg_command.pushEvent(table.unpack(event, 1, event.n))
     end

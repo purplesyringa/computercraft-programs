@@ -28,6 +28,9 @@ end
 -- Expose the singleton as `require "svc"`.
 os._svc = svc
 
+-- Seat tracking is required for services to work properly
+os._ctrls = {}
+
 svc.reload()
 
 settings.define("svc.target", {

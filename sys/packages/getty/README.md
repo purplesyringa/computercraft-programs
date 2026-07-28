@@ -2,7 +2,9 @@
 
 A seat manager.
 
-A seat is a pair of a monitor and a keyboard. Running `getty <seat> <command...>` executes the command while redirecting input and output to a specific monitor and keyboard, similarly to the built-in [`monitor`](https://github.com/cc-tweaked/CC-Tweaked/blob/4bc04f14162aac62cb26dd6792fcd46413beb526/projects/core/src/main/resources/data/computercraft/lua/rom/programs/monitor.lua) program. All services with UI, e.g. [`getty-default`](services/getty-default.lua), which brings up the default shell, are set up in this way.
+A seat is a pair of a monitor and a keyboard. Running `getty <seat> <command...>` executes the command while redirecting input and output to a specific monitor and keyboard, similarly to the built-in [`monitor`](https://github.com/cc-tweaked/CC-Tweaked/blob/4bc04f14162aac62cb26dd6792fcd46413beb526/projects/core/src/main/resources/data/computercraft/lua/rom/programs/monitor.lua) program.
+
+Instead of running `getty` directly, `svc` allows specifying the seat directly in service definition. All services with UI, e.g. [`shell`](../msh/services/shell.lua), which brings up the default shell, are set up in this way.
 
 `getty` acts as a proxy, filtering and rewriting events delivered to the computer to events that GUI programs can understand:
 
@@ -151,26 +153,10 @@ Map from `colors.COLOR` to 24-bit integers representing color. Examples:
 - `{ [colors.black] = 0 }`: Full-black black
 
 
-## `getty.Controller`
+## `getty.runInSeat(seat, force, func, ...)`
 
-`Controller` allows running programs on the seat it was created for. Only one `Controller` object per seat should be used at a time. If running multiple commands on the same seat is desired, use `multishell` or another terminal multiplexer.
+Run `func(...)` in seat `seat`. Seats thought to be occupied can be taken by `force`. Use `force` only if the underlying program is *really* not present anymore, as multiple controlers would race for the monitor.
 
-### `Controller.new(name)`
+If `seat` is `nil`, the function is run in the current seat.
 
-Creates a `Controller` for seat `name`. The seat monitor must be connected. Intended for `getty` use.
-
-### `controller.seat`
-
-`Seat` instance associated with the seat.
-
-### `controller:run(command)`
-
-Runs `command` inside the seat until its completion. Intended for `getty` use.
-
-### `controller.deliver(event)`
-
-Send an event to the running program. The event won't be processed, and will be sent as is. Internal use only.
-
-### `controller.keyboard`
-
-If the seat has a running program, its [keyboard handler](../keyboard) object
+This function does not work correctly when called under `getty.runInSeat`, including `getty` binary and `seat`ed services. Use `core.startProcess` or `proc start` instead.

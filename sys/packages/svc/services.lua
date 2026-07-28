@@ -1,6 +1,7 @@
 local environ = require "environ"
 local configs = require "svc.configs"
 local core = require "core"
+local getty = require "getty"
 
 -- Runtime service info. Services that never ran during the current boot are absent.
 -- {
@@ -137,7 +138,7 @@ local function run(config, setStatus)
     end
 end
 
-function services_api.start(name)
+function services_api.start(name, force)
     local plan = {}
     local errors = {}
     services_api.populateBringUpPlan(plan, errors, name)
@@ -149,10 +150,10 @@ function services_api.start(name)
         table.sort(error_list)
         error("while starting " .. name .. ":\n  " .. table.concat(error_list, "\n  "), 0)
     end
-    services_api.bringUpFromPlan(plan)
+    services_api.bringUpFromPlan(plan, force)
 end
 
-function services_api.bringUpFromPlan(plan)
+function services_api.bringUpFromPlan(plan, force)
     local names = {}
     for name, config in pairs(plan) do
         table.insert(names, name)
@@ -160,10 +161,13 @@ function services_api.bringUpFromPlan(plan)
             -- Start background threads for all services without yielding, so that the plan is
             -- enacted consistently even if this function is cancelled.
             local pid = core.startProcess("service " .. name, function()
-                local ok, err = pcall(run, config, function(status)
-                    instances[name].status = status -- don't drop `pid`
-                    notifyStatusChange(name)
-                end)
+                local ok, err = pcall(
+                    getty.runInSeat, config.seat, force,
+                    run, config, function(status)
+                        instances[name].status = status -- don't drop `pid`
+                        notifyStatusChange(name)
+                    end
+                )
                 if ok or err == "Terminated" then
                     instances[name] = { status = "stopped" }
                 else

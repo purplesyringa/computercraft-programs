@@ -1,4 +1,4 @@
 return {
     inherits = { "base" },
-    services = { "getty-default" },
+    services = { "shell@default" },
 }

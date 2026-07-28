@@ -64,7 +64,7 @@ Typical Unix and CraftOS systems group files of the same format together, while 
 │  └── tmpfs.lua
 │  └── ...
 └── services
-   ├── getty-default.lua
+   ├── shell.lua
    └── ...
 ```
 
@@ -80,10 +80,11 @@ This simplifies name resolution, but the few directory become cluttered and unco
 │  │  └── tmpfs-mount.lua
 │  └── init.lua
 ├── getty
-│  ├── bin
-│  │  └── getty.lua
+│  └── bin
+│     └── getty.lua
+├── msh
 │  └── services
-│     └── getty-default.lua
+│     └── shell.lua
 └── ...
 ```
 

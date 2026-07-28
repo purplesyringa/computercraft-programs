@@ -30,10 +30,10 @@ The list of running processes can be viewed with `proc`:
 > proc
 PID Name
 3   service named
-4   service getty-default
+4   service rednetd
 5   service netbootupd
 6   service rshd
-7   service rednetd
+7   service shell@default
 8   rsh-serve-session 0:189222384
 ```
 
