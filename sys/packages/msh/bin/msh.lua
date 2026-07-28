@@ -1,5 +1,6 @@
 local environ = require "environ"
 local named = require "named"
+local svc = require "svc"
 
 local shell = environ.make({ base_env = _ENV }).shell
 
@@ -27,12 +28,16 @@ local function show_ps1()
     -- TODO: escape sequences for colors?
     term.setBackgroundColor(colors.black)
     term.setTextColor(colors.yellow)
-    local prompt = settings.get("shell.prompt", "@h @d> ")
+    local prompt = settings.get("shell.prompt", "@s @h @d> ")
     local hostname = tostring(os.computerID())
     if named.hasHostname() then
         hostname = named.hostname()
     end
-    prompt = prompt:gsub("@h", hostname):gsub("@d", "/" .. shell.dir())
+    local status = svc.status().target.status
+    if status == "starting" or status == "up" then
+        status = ""
+    end
+    prompt = prompt:gsub("@s", status):gsub("@h", hostname):gsub("@d", "/" .. shell.dir()):gsub("^ +", "")
     write(prompt)
     term.setTextColor(colors.white)
 end
